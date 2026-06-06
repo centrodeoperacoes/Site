@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Perfume do Amor ❤️</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { background: linear-gradient(135deg, #f8d7e3, #fce7f3); }
+    .card { background: white; box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.15); }
+  </style>
+</head>
+<body class="min-h-screen font-sans">
+  <div class="max-w-md mx-auto py-8 px-4">
+    <!-- Tela inicial -->
+    <div id="start-screen" class="text-center card rounded-3xl p-8">
+      <h1 class="text-4xl font-bold text-pink-600 mb-2">Perfume do Amor</h1>
+      <p class="text-2xl mb-8">❤️ Qual perfume define o amor de vocês?</p>
+      <button onclick="startGame()" 
+              class="bg-pink-600 hover:bg-pink-700 text-white font-bold text-xl px-10 py-4 rounded-2xl transition">
+        Começar o Quiz
+      </button>
+      <p class="text-sm text-gray-500 mt-8">6 perguntas • 1 minuto</p>
+    </div>
+
+    <!-- Quiz -->
+    <div id="quiz-screen" class="hidden">
+      <div class="card rounded-3xl p-8">
+        <div class="flex justify-between mb-6">
+          <span class="text-pink-600 font-bold" id="question-counter">1/6</span>
+          <button onclick="restartGame()" class="text-gray-400 hover:text-gray-600">Reiniciar</button>
+        </div>
+        
+        <h2 id="question-text" class="text-2xl font-semibold mb-8 text-gray-800"></h2>
+        
+        <div id="options" class="space-y-3"></div>
+      </div>
+    </div>
+
+    <!-- Resultado -->
+    <div id="result-screen" class="hidden text-center card rounded-3xl p-8">
+      <h2 class="text-3xl font-bold text-pink-600 mb-2">O perfume de vocês é...</h2>
+      <div id="perfume-name" class="text-4xl font-bold text-gray-800 mb-6"></div>
+      
+      <div id="perfume-emoji" class="text-7xl mb-6"></div>
+      
+      <p id="perfume-desc" class="text-gray-600 mb-8 text-lg"></p>
+      
+      <button onclick="restartGame()" 
+              class="bg-pink-600 hover:bg-pink-700 text-white font-bold px-8 py-3 rounded-2xl mb-4 block w-full">
+        Jogar novamente
+      </button>
+      
+      <button onclick="shareResult()" 
+              class="border border-pink-600 text-pink-600 hover:bg-pink-50 font-bold px-8 py-3 rounded-2xl w-full">
+        Compartilhar resultado ❤️
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        q: "Qual é o estilo do amor de vocês?",
+        options: [
+          { text: "Romântico clássico", score: "A" },
+          { text: "Sedutor e misterioso", score: "B" },
+          { text: "Fresco e aventureiro", score: "C" },
+          { text: "Doce e carinhoso", score: "D" }
+        ]
+      },
+      {
+        q: "Qual o momento romântico favorito de vocês?",
+        options: [
+          { text: "Jantar à luz de velas", score: "A" },
+          { text: "Noite quente e apaixonada", score: "B" },
+          { text: "Viagem ou passeio ao ar livre", score: "C" },
+          { text: "Ficar em casa abraçados", score: "D" }
+        ]
+      },
+      {
+        q: "Qual cheiro ele/ela mais gosta?",
+        options: [
+          { text: "Flores (rosas, jasmim, lírio)", score: "A" },
+          { text: "Madeira, especiarias e âmbar", score: "B" },
+          { text: "Frutas cítricas e frescor", score: "C" },
+          { text: "Baunilha, doce e gourmand", score: "D" }
+        ]
+      },
+      {
+        q: "Qual vibe vocês transmitem juntos?",
+        options: [
+          { text: "Elegância e sofisticação", score: "A" },
+          { text: "Paixão intensa", score: "B" },
+          { text: "Energia e alegria", score: "C" },
+          { text: "Doçura e carinho", score: "D" }
+        ]
+      },
+      {
+        q: "Qual presente ele/ela mais gostaria?",
+        options: [
+          { text: "Flores + um perfume romântico", score: "A" },
+          { text: "Jantar + perfume sedutor", score: "B" },
+          { text: "Experiência (viagem ou aventura)", score: "C" },
+          { text: "Algo fofo e personalizado", score: "D" }
+        ]
+      },
+      {
+        q: "Qual estação define melhor o amor de vocês?",
+        options: [
+          { text: "Primavera (flores e renovação)", score: "A" },
+          { text: "Verão (calor e paixão)", score: "B" },
+          { text: "Outono (aconchego e equilíbrio)", score: "C" },
+          { text: "Inverno (calor humano)", score: "D" }
+        ]
+      }
+    ];
+
+    const results = {
+      A: {
+        name: "Eternal Rose",
+        emoji: "🌹",
+        desc: "Vocês são o casal romântico, elegante e atemporal. O amor de vocês floresce como um jardim encantado."
+      },
+      B: {
+        name: "Midnight Passion",
+        emoji: "🔥",
+        desc: "Amor intenso, sedutor e magnético. Vocês vivem a paixão com fogo nos olhos."
+      },
+      C: {
+        name: "Sun Kiss",
+        emoji: "☀️",
+        desc: "Casal cheio de energia, leveza e aventura. O amor de vocês é fresco como uma brisa de verão."
+      },
+      D: {
+        name: "Sweet Embrace",
+        emoji: "🍯",
+        desc: "Amor doce, carinhoso e acolhedor. Vocês são o abraço que todo mundo sonha em ter."
+      }
+    };
+
+    let currentQuestion = 0;
+    let score = { A: 0, B: 0, C: 0, D: 0 };
+
+    function startGame() {
+      document.getElementById('start-screen').classList.add('hidden');
+      document.getElementById('quiz-screen').classList.remove('hidden');
+      currentQuestion = 0;
+      score = { A: 0, B: 0, C: 0, D: 0 };
+      showQuestion();
+    }
+
+    function showQuestion() {
+      const q = questions[currentQuestion];
+      document.getElementById('question-counter').textContent = `${currentQuestion + 1}/6`;
+      document.getElementById('question-text').textContent = q.q;
+
+      const optionsDiv = document.getElementById('options');
+      optionsDiv.innerHTML = '';
+
+      q.options.forEach((option, index) => {
+        const btn = document.createElement('button');
+        btn.className = "w-full text-left p-5 rounded-2xl border border-pink-200 hover:border-pink-400 hover:bg-pink-50 transition text-lg";
+        btn.textContent = option.text;
+        btn.onclick = () => selectAnswer(option.score);
+        optionsDiv.appendChild(btn);
+      });
+    }
+
+    function selectAnswer(letter) {
+      score[letter]++;
+      
+      if (currentQuestion < questions.length - 1) {
+        currentQuestion++;
+        showQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+    function showResult() {
+      document.getElementById('quiz-screen').classList.add('hidden');
+      document.getElementById('result-screen').classList.remove('hidden');
+
+      // Encontra o resultado com maior pontuação
+      let maxScore = 0;
+      let winner = 'A';
+      for (let key in score) {
+        if (score[key] > maxScore) {
+          maxScore = score[key];
+          winner = key;
+        }
+      }
+
+      const result = results[winner];
+      document.getElementById('perfume-name').textContent = result.name;
+      document.getElementById('perfume-emoji').textContent = result.emoji;
+      document.getElementById('perfume-desc').textContent = result.desc;
+    }
+
+    function restartGame() {
+      document.getElementById('result-screen').classList.add('hidden');
+      document.getElementById('start-screen').classList.remove('hidden');
+    }
+
+    function shareResult() {
+      const text = `Meu resultado no Perfume do Amor foi ${document.getElementById('perfume-name').textContent}! ❤️ Qual é o de vocês?`;
+      navigator.clipboard.writeText(text).then(() => {
+        alert("✅ Resultado copiado! Cole no Stories ou feed e marque seu amor.");
+      });
+    }
+  </script>
+</body>
+</html>
